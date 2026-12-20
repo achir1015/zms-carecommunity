@@ -1,8 +1,9 @@
 /* 線上版的「後端」：在背景執行緒載入 Pyodide（WebAssembly 版 Python），執行和電腦版同一份 lcc 套件。
  * 資料庫是 SQLite，檔案放在 /lcc（掛 IndexedDB），每次有寫入就同步回瀏覽器儲存空間。
  * Pyodide 314 以後只支援 module worker（local.js 用 { type: 'module' } 建立）。 */
-import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
-const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+// iPhone／iPad App 把 Pyodide 一起包進 App（web/pyodide/），不用網路；線上版從 CDN 下載
+const CDN = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+const LOCALPY = new URL('../pyodide/', import.meta.url).href;
 const APP = '/home/pyodide/app';
 let ready = null;
 let py = null;
@@ -14,8 +15,11 @@ const say = (msg) => self.postMessage({ progress: msg });
 function boot() {
   if (!ready) {
     ready = (async () => {
-      say('正在下載 Python 執行環境（第一次約 10 MB，之後會記住）…');
-      py = await loadPyodide({ indexURL: PYODIDE });
+      let pyBase = CDN;
+      try { if ((await fetch(LOCALPY + 'pyodide.mjs', { method: 'HEAD' })).ok) pyBase = LOCALPY; } catch (e) { /* 用 CDN */ }
+      say(pyBase === CDN ? '正在下載 Python 執行環境（第一次約 10 MB，之後會記住）…' : '正在啟動 Python 執行環境…');
+      const { loadPyodide } = await import(pyBase + 'pyodide.mjs');
+      py = await loadPyodide({ indexURL: pyBase });
       say('正在載入資料庫元件…');
       try { py.runPython('import sqlite3'); } catch (e) { await py.loadPackage('sqlite3'); }   // 新版已內建
       // 密碼雜湊要 OpenSSL 版 hashlib（pbkdf2_hmac）
