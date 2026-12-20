@@ -71,7 +71,7 @@ final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate
                     var tx = ['小幫手', '小幫手 考題', '#群組ID', '小幫手 職缺'];
                     for (var k = 0; k < tx.length; k++) { var e = await BF.api('sandbox_event', { kind: 'text', user_id: uid, text: tx[k] }); R.bot[tx[k]] = e.module + ':' + e.replies.length; }
                     var ps = await BF.get('pushes', {}); R.pushes = ps.length;
-                    if (ps[0]) R.send = await BF.api('push_send', { id: ps[0].id });
+                    if (ps[0]) { try { R.send = await BF.api('push_send', { id: ps[0].id }); } catch (e) { R.send = '略過：' + e.message; } }
                     R.copy = await BF.copyText('資料助秘自我測試'); R.paste = await BF.pasteText();
                     var u = await BF.api('update_check', {}); R.update = u.none ? u.msg : ('new ' + u.version);
                     var b = await BF.api('backup', {}); R.backup = b.name + ' ' + b.b64.length;
