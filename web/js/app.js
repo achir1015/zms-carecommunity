@@ -41,7 +41,7 @@
     const f = $('#login-form');
     f.innerHTML = '';
     const first = !S.state.has_users;
-    if (first && S.state.zone !== 'desk') { $('#login-sub').textContent = '請先在安裝程式的電腦建立系統管理員'; return; }
+    if (first && !['desk', 'web'].includes(S.state.zone)) { $('#login-sub').textContent = '請先在安裝程式的電腦建立系統管理員'; return; }
     $('#login-sub').textContent = first ? '第一次使用：請建立系統管理員帳號' : (S.state.company ? S.state.company + '　請登入' : '請登入');
     const uid = h('input', { class: 'inp', id: 'lg-uid', autocomplete: 'username' });
     const name = h('input', { class: 'inp', id: 'lg-name' });
@@ -114,7 +114,7 @@
     box.innerHTML = '';
     const chip = (cls, txt, v, title) => h('button', { class: 'chip ' + cls, title, onclick: () => BF.go(v) }, txt);
     const k = L.link || {};
-    if (k.has_token !== undefined) {
+    if (k.has_token !== undefined && !k.web) {
       if (!k.has_token || !k.has_secret) box.append(chip('warn', '🔗 LINE 尚未連線', 'link', '到「LINE 連線」貼上頻道密鑰與權杖'));
       else if (k.webhook_url) box.append(chip('ok', '🟢 LINE 連線中', 'link', k.webhook_url));
       else box.append(chip('bad', '⚠ 外出連線未啟動', 'link', k.tunnel_error || '按一下查看'));

@@ -70,3 +70,16 @@ textarea.inp { resize: vertical; min-height: 70px; }
 .kbform textarea { width: 100%; }
 tr.off td { opacity: .5; }
 .ln-row > div { min-width: 0; }
+
+/* 平板、手機：左右兩欄改成上下排列（虛擬測試、發布訊息、AI 小幫手） */
+@media (max-width: 1000px) {
+  .two { grid-template-columns: minmax(0, 1fr); overflow-y: auto; align-content: start; }
+  .two > * { min-height: auto; }
+  #v-sandbox .two > .col:first-child { height: 72vh; min-height: 420px; }
+}
+@media (max-width: 600px) {
+  .ln-input { flex-wrap: wrap; }
+  .ln-input select { width: auto; flex: 1 1 0; min-width: 0; }
+  .ln-input #sb-input { flex: 1 1 calc(100% - 90px); order: 9; min-width: 0; }
+  .ln-input .btn.primary { order: 10; flex: none; }
+}

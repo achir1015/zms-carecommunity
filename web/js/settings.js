@@ -16,8 +16,9 @@
       grid.append(card('🎓', '虛擬測試範例（學習與測試）', '建立「長照學園（虛擬測試群組）」：8 位虛擬成員、輔具、經驗分享、職缺、示範對話與發布草稿。可以在「虛擬測試」扮演成員跟小幫手互動，不會送到真的 LINE、不算額度，可一鍵清除（題庫、你自己建的資料不受影響）。',
         [BF.can('SANDBOX', 2) ? B('載入範例', St.loadDemo, 'primary') : null, B('🧪 到虛擬測試', () => BF.go('sandbox'), 'info'), BF.can('SANDBOX', 2) ? B('清除範例', clearDemo) : null], 'set-demo'));
       if (sys1) grid.append(card('👥', '使用者與權限', '系統管理員、群組版主、小編、知識庫審核員、學員各自的帳號；權限分「LINE 連線、發布訊息、AI 小幫手、知識庫、虛擬測試、系統」，每項可設無／查詢／維護。', [B('使用者', users, 'primary'), B('操作紀錄', audit)], 'set-users'));
-      if (sys2) grid.append(card('💾', '備份與還原', '定期備份（也可以存到隨身碟）。資料在：%LOCALAPPDATA%\\ZMSCareCommunity。備份含群組、對話紀錄、知識庫、發布紀錄與設定（LINE 密鑰也在裡面，請妥善保管）。', [B('立即備份', backup, 'primary'), BF.native ? B('還原…', restore) : null], 'set-backup'));
-      grid.append(card('⬆', '版本更新', '從 GitHub 檢查有沒有新版本，一鍵下載安裝（資料不會被刪除）。', [B('檢查更新', St.update, 'primary'), BF.native ? B('🖥 建立桌面捷徑', shortcut) : null], 'set-update'));
+      if (sys2) grid.append(card('💾', '備份與還原', (BF.WEB ? '線上版的資料存在這個瀏覽器裡（換瀏覽器或清除網站資料就會不見），請定期按「立即備份」下載備份檔。' : '定期備份（也可以存到隨身碟）。資料在：%LOCALAPPDATA%\\ZMSCareCommunity。') + '備份含群組、對話紀錄、知識庫、發布紀錄與設定（LINE 密鑰也在裡面，請妥善保管）。', [B('立即備份', backup, 'primary'), BF.native || BF.WEB ? B('還原…', restore) : null], 'set-backup'));
+      if (BF.WEB) grid.append(card('🖥', '電腦版下載', '線上版每次開啟都是最新版本，適合學習與試用。要接真正的 LINE 群組（取得群組 ID、推播、小幫手自動回覆），請安裝電腦版（Windows／Mac）：LINE 需要把訊息送到一台開著的電腦。', [B('前往下載', () => BF.openUrl('https://github.com/achir1015/zms-carecommunity/releases/latest'), 'primary')], 'set-update'));
+      else grid.append(card('⬆', '版本更新', '從 GitHub 檢查有沒有新版本，一鍵下載安裝（資料不會被刪除）。', [B('檢查更新', St.update, 'primary'), BF.native ? B('🖥 建立桌面捷徑', shortcut) : null], 'set-update'));
       grid.append(card('ℹ', '關於與語音教學', '真人語音動態教學：一步一步帶你看「群組 ID 怎麼拿、訊息怎麼發、小幫手怎麼互動」。', [B('🔊 語音教學', () => BF.Guide.menu(), 'info'), B('關於', St.about)], 'set-about'));
       root.append(h('div', { class: 'scroll' }, grid));
     },
@@ -69,6 +70,12 @@
   // ---------------------------------------------------------------- 備份、更新、捷徑、關於
   async function backup() {
     const b = BF.busy('備份中…');
+    if (BF.WEB) {
+      try { const r = await BF.api('backup', {}); b.close(); const bin = Uint8Array.from(atob(r.b64), (c) => c.charCodeAt(0));
+        const a = h('a', { href: URL.createObjectURL(new Blob([bin], { type: 'application/octet-stream' })), download: r.name }); document.body.append(a); a.click(); a.remove();
+        BF.toast('已下載備份檔：' + r.name, 'ok'); } catch (e) { b.close(); BF.err(e); }
+      return;
+    }
     try { const r = await BF.api('backup', {}); b.close(); const ok = await BF.dialog({ title: '備份完成', body: h('div', {}, h('p', {}, '已備份到：'), h('code', {}, r.path), h('p', { class: 'hint' }, '大小 ' + Math.round(r.size / 1024) + ' KB。建議再複製一份到隨身碟或雲端硬碟。')), buttons: [BF.native ? { label: '📂 打開資料夾', value: 'open' } : null, { label: '確定', primary: true, value: true }].filter(Boolean) }); if (ok === 'open') BF.native.reveal(r.path); } catch (e) { b.close(); BF.err(e); }
   }
   async function restore() {
@@ -81,13 +88,13 @@
     b.close();
   }
   function restoreWeb() {
-    const inp = h('input', { type: 'file', accept: '.json,application/json' });
+    const inp = h('input', { type: 'file', accept: '.sqlite' });
     inp.onchange = async () => {
       const f = inp.files[0];
       if (!f) return;
       if (!(await BF.confirm('用「' + f.name + '」還原？這台裝置目前所有資料會被備份檔的內容取代！', '還原', true))) return;
       const b = BF.busy('還原中…');
-      try { await BF.api('restore', { json: await f.text() }); BF.toast('還原完成，請重新登入', 'ok'); setTimeout(() => location.reload(), 1200); } catch (e) { BF.err(e); }
+      try { const u8 = new Uint8Array(await f.arrayBuffer()); let bs = ''; for (let i = 0; i < u8.length; i += 32768) bs += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); await BF.api('restore', { b64: btoa(bs) }); BF.toast('還原完成，請重新登入', 'ok'); setTimeout(() => location.reload(), 1200); } catch (e) { BF.err(e); }
       b.close();
     };
     inp.click();

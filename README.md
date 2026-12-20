@@ -8,6 +8,11 @@
 
 另有：虛擬測試群組（不用 LINE 帳號也能扮演成員練習，看 Webhook 事件 JSON）、知識庫管理、使用者權限（單一公司）、MariaDB 資料庫、備份還原、程式內更新、桌面捷徑、真人語音動態教學。
 
+## 下載與線上版
+
+* Windows／Mac 安裝檔：[GitHub Releases](https://github.com/achir1015/zms-carecommunity/releases/latest)（接真正的 LINE 群組請用電腦版）
+* 線上版（免安裝、學習與試用）：https://achir1015.github.io/zms-carecommunity/ —— 瀏覽器裡用 Pyodide 跑同一份 lcc 程式，資料庫換成 SQLite 存在這台裝置；可用虛擬測試群組、發布、知識庫與語音教學。
+
 ## 開發
 
 ```powershell
@@ -16,6 +21,7 @@
 .venv\Scripts\python.exe -m pytest -q tests
 .venv\Scripts\python.exe tools\make_voice.py   # 重新產生教學語音（需 data/hf_token.txt）
 .venv\Scripts\python.exe tools\build_windows.py
+.venv\Scripts\python.exe tools\make_pages.py   # 產生線上版 docs/（GitHub Actions 會自動做）
 ```
 
 * 資料庫：內建 MariaDB，連接埠 3978（測試 3988）。
