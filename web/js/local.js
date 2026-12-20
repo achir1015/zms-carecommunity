@@ -24,6 +24,10 @@
   // iPhone／iPad App（ios/）：同一份網頁＋App 內建 Pyodide；更新檢查看安裝頁的 manifest.plist
   const IOSB = window.ZMSIOS && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.zms;
   BF.IOS = !!IOSB;
+  // Android App（android/）：同一份網頁＋APK 內建 Pyodide；更新檢查看 GitHub 最新發佈有沒有新的 APK
+  const ANDB = window.ZMSAndroid && window.ZMSAndroid.getVersion ? window.ZMSAndroid : null;
+  BF.ANDROID = !!ANDB;
+  BF.APP = BF.IOS || BF.ANDROID;
   const PAGES = 'https://achir1015.github.io/zms-carecommunity/';
   const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
   async function iosCall(name, params) {
@@ -37,11 +41,29 @@
     }
     return null;
   }
+  async function androidCall(name, params) {
+    if (name === 'open_url') { ANDB.openUrl(params.url); return {}; }
+    if (name === 'update_check') {
+      const cur = ANDB.getVersion() || '0';
+      const j = await (await fetch('https://api.github.com/repos/achir1015/zms-carecommunity/releases/latest', { cache: 'no-store' })).json();
+      const v = String(j.tag_name || '').replace(/^v/, '');
+      const apk = (j.assets || []).find((a) => /android\.apk$/i.test(a.name));
+      if (!v || !apk || !newer(v, cur)) return { none: true, msg: '目前已是最新版本（' + cur + '）' };
+      return { version: v, notes: (j.body || '').slice(0, 600) + '\n\n下載後點一下 APK 安裝（覆蓋安裝，資料都會保留）。', page: apk.browser_download_url };
+    }
+    return null;
+  }
   BF.LOCAL = {
     async call(name, params) {
-      if (IOSB && (name === 'open_url' || name === 'update_check')) return iosCall(name, params || {});
+      if ((IOSB || ANDB) && (name === 'open_url' || name === 'update_check')) {
+        try { return await (IOSB ? iosCall : androidCall)(name, params || {}); } catch (e) {
+          if (name === 'update_check' && e instanceof TypeError) throw new Error('沒有連上網路，無法檢查更新；其他功能不用網路也能用。');
+          throw e;
+        }
+      }
       const r = await this._call(name, params);
       if (IOSB && name === 'state' && r) { r.platform = 'ios'; r.version = window.ZMSIOS.version || r.version; }
+      if (ANDB && name === 'state' && r) { r.platform = 'android'; r.version = ANDB.getVersion() || r.version; }
       return r;
     },
     _call(name, params) {

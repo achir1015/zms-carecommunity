@@ -11,8 +11,8 @@
       let st;
       try { await BF.loadCfg(); st = await BF.get('link_status'); } catch (e) { return BF.err(e); }
       root.innerHTML = '';
-      if (st.web) root.append(h('div', { class: 'webnote' }, h('b', {}, BF.IOS ? '📱 這是 iPhone／iPad 版（學習與試用）' : '🌐 這是線上版（學習與試用）'),
-        h('div', {}, (BF.IOS ? '這個版本' : '線上版') + '可以看完整的設定步驟、用「虛擬測試」群組練習小幫手與發布訊息；但 LINE 要把群組訊息送到一台一直開著的電腦，'
+      if (st.web) root.append(h('div', { class: 'webnote' }, h('b', {}, BF.IOS ? '📱 這是 iPhone／iPad 版（學習與試用）' : BF.ANDROID ? '📱 這是 Android 版（學習與試用）' : '🌐 這是線上版（學習與試用）'),
+        h('div', {}, (BF.APP ? '這個版本' : '線上版') + '可以看完整的設定步驟、用「虛擬測試」群組練習小幫手與發布訊息；但 LINE 要把群組訊息送到一台一直開著的電腦，'
           + '所以要接真正的長照學園群組（取得群組 ID、推播、自動回覆），請安裝電腦版（Windows／Mac）。'),
         h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => BF.openUrl('https://github.com/achir1015/zms-carecommunity/releases/latest') }, '⬇ 下載電腦版'),
           h('button', { class: 'btn info', onclick: () => BF.go('sandbox') }, '🧪 到虛擬測試'))));

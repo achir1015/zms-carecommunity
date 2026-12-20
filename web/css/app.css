@@ -89,6 +89,14 @@ code { background: var(--bg3); padding: 1px 6px; border-radius: 4px; -webkit-use
   .tbtn { white-space: nowrap; padding: 6px 8px; }
   .sgrid { grid-template-columns: 1fr; }
   .board { grid-template-columns: 1fr; }
+  .grid3 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+/* 窄手機（Android 常見 360～412 寬）：選單字不折行、對話框表單改一欄 */
+@media (max-width: 480px) {
+  .nav button { font-size: 11px; white-space: nowrap; letter-spacing: -.5px; }
+  .nav button i { font-size: 22px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .tbtn { font-size: 14px; }
 }
 @media print {
   .topbar, .nav, .toolbar { display: none !important; }

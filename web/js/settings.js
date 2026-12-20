@@ -16,9 +16,10 @@
       grid.append(card('🎓', '虛擬測試範例（學習與測試）', '建立「長照學園（虛擬測試群組）」：8 位虛擬成員、輔具、經驗分享、職缺、示範對話與發布草稿。可以在「虛擬測試」扮演成員跟小幫手互動，不會送到真的 LINE、不算額度，可一鍵清除（題庫、你自己建的資料不受影響）。',
         [BF.can('SANDBOX', 2) ? B('載入範例', St.loadDemo, 'primary') : null, B('🧪 到虛擬測試', () => BF.go('sandbox'), 'info'), BF.can('SANDBOX', 2) ? B('清除範例', clearDemo) : null], 'set-demo'));
       if (sys1) grid.append(card('👥', '使用者與權限', '系統管理員、群組版主、小編、知識庫審核員、學員各自的帳號；權限分「LINE 連線、發布訊息、AI 小幫手、知識庫、虛擬測試、系統」，每項可設無／查詢／維護。', [B('使用者', users, 'primary'), B('操作紀錄', audit)], 'set-users'));
-      if (sys2) grid.append(card('💾', '備份與還原', (BF.WEB ? (BF.IOS ? '資料存在這台 iPhone／iPad 的 App 裡（刪除 App 就會不見），請定期按「立即備份」存到「檔案」或傳到 LINE。' : '線上版的資料存在這個瀏覽器裡（換瀏覽器或清除網站資料就會不見），請定期按「立即備份」下載備份檔。') : '定期備份（也可以存到隨身碟）。資料在：%LOCALAPPDATA%\\ZMSCareCommunity。') + '備份含群組、對話紀錄、知識庫、發布紀錄與設定（LINE 密鑰也在裡面，請妥善保管）。', [B('立即備份', backup, 'primary'), BF.native || BF.WEB ? B('還原…', restore) : null], 'set-backup'));
+      if (sys2) grid.append(card('💾', '備份與還原', (BF.WEB ? (BF.IOS ? '資料存在這台 iPhone／iPad 的 App 裡（刪除 App 就會不見），請定期按「立即備份」存到「檔案」或傳到 LINE。' : BF.ANDROID ? '資料存在這支手機的 App 裡（解除安裝 App 就會不見），請定期按「立即備份」：備份檔會存到「下載/長照社群經營」，也可以傳到 LINE 或雲端硬碟。' : '線上版的資料存在這個瀏覽器裡（換瀏覽器或清除網站資料就會不見），請定期按「立即備份」下載備份檔。') : '定期備份（也可以存到隨身碟）。資料在：%LOCALAPPDATA%\\ZMSCareCommunity。') + '備份含群組、對話紀錄、知識庫、發布紀錄與設定（LINE 密鑰也在裡面，請妥善保管）。', [B('立即備份', backup, 'primary'), BF.native || BF.WEB ? B('還原…', restore) : null], 'set-backup'));
       if (BF.IOS) grid.append(card('⬆', '版本更新', '檢查有沒有新版本；有的話到安裝頁按一下就會更新，資料都會保留。', [B('檢查更新', St.update, 'primary')], 'set-update-ios'));
-      if (BF.WEB) grid.append(card('🖥', '電腦版下載', (BF.IOS ? 'iPhone／iPad 版適合學習、試用與帶著走。' : '線上版每次開啟都是最新版本，適合學習與試用。') + '要接真正的 LINE 群組（取得群組 ID、推播、小幫手自動回覆），請安裝電腦版（Windows／Mac）：LINE 需要把訊息送到一台開著的電腦。', [B('前往下載', () => BF.openUrl('https://github.com/achir1015/zms-carecommunity/releases/latest'), 'primary')], 'set-update'));
+      if (BF.ANDROID) grid.append(card('⬆', '版本更新', '檢查有沒有新版本；有的話下載新的 APK 點一下安裝（覆蓋安裝），資料都會保留。', [B('檢查更新', St.update, 'primary')], 'set-update-android'));
+      if (BF.WEB) grid.append(card('🖥', '電腦版下載', (BF.IOS ? 'iPhone／iPad 版適合學習、試用與帶著走。' : BF.ANDROID ? 'Android 版適合學習、試用與帶著走。' : '線上版每次開啟都是最新版本，適合學習與試用。') + '要接真正的 LINE 群組（取得群組 ID、推播、小幫手自動回覆），請安裝電腦版（Windows／Mac）：LINE 需要把訊息送到一台開著的電腦。', [B('前往下載', () => BF.openUrl('https://github.com/achir1015/zms-carecommunity/releases/latest'), 'primary')], 'set-update'));
       else grid.append(card('⬆', '版本更新', '從 GitHub 檢查有沒有新版本，一鍵下載安裝（資料不會被刪除）。', [B('檢查更新', St.update, 'primary'), BF.native ? B('🖥 建立桌面捷徑', shortcut) : null], 'set-update'));
       grid.append(card('ℹ', '關於與語音教學', '真人語音動態教學：一步一步帶你看「群組 ID 怎麼拿、訊息怎麼發、小幫手怎麼互動」。', [B('🔊 語音教學', () => BF.Guide.menu(), 'info'), B('關於', St.about)], 'set-about'));
       root.append(h('div', { class: 'scroll' }, grid));
@@ -73,6 +74,7 @@
     const b = BF.busy('備份中…');
     if (BF.WEB) {
       try { const r = await BF.api('backup', {}); b.close(); const bin = Uint8Array.from(atob(r.b64), (c) => c.charCodeAt(0));
+        if (BF.ANDROID) { const o = JSON.parse(window.ZMSAndroid.saveBytes(r.name, r.b64)); if (o.status !== 'ok') throw new Error(o.message || '存檔失敗'); BF.toast('已存到「' + o.path + '」，也可以在分享選單傳到 LINE', 'ok'); return; }
         if (BF.IOS) { await fetch('/__save?name=' + encodeURIComponent(r.name), { method: 'POST', body: bin }); BF.toast('請在分享選單選「儲存到檔案」或傳到 LINE', 'ok'); return; }
         const a = h('a', { href: URL.createObjectURL(new Blob([bin], { type: 'application/octet-stream' })), download: r.name }); document.body.append(a); a.click(); a.remove();
         BF.toast('已下載備份檔：' + r.name, 'ok'); } catch (e) { b.close(); BF.err(e); }
@@ -90,7 +92,7 @@
     b.close();
   }
   function restoreWeb() {
-    const inp = h('input', BF.IOS ? { type: 'file' } : { type: 'file', accept: '.sqlite' });   // iPhone 的檔案選單不認得 .sqlite，會變灰不能選
+    const inp = h('input', BF.APP ? { type: 'file' } : { type: 'file', accept: '.sqlite' });   // iPhone 的檔案選單不認得 .sqlite，會變灰不能選
     inp.onchange = async () => {
       const f = inp.files[0];
       if (!f) return;
