@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資料助秘長照社群經營</title>
+<link rel="icon" href="assets/icon-256.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/line.css">
+</head>
+<body>
+<div id="splash" class="screen show">
+  <img src="assets/icon-256.png" alt="" class="splash-logo">
+  <h1>資料助秘長照社群經營</h1>
+  <p id="splash-msg">啟動中，正在準備資料庫…</p>
+  <div class="spinner"></div>
+</div>
+
+<div id="login" class="screen">
+  <div class="login-card">
+    <img src="assets/icon-256.png" alt="" class="login-logo">
+    <h1>資料助秘長照社群經營</h1>
+    <p class="sub" id="login-sub">請登入</p>
+    <div id="login-form"></div>
+    <p class="credit" id="credit"></p>
+  </div>
+</div>
+
+<div id="main" class="screen">
+  <header class="topbar">
+    <img src="assets/icon-256.png" class="tb-logo" alt="">
+    <div class="tb-title"><b>長照社群經營</b><small id="tb-sub">資料助秘</small></div>
+    <div id="live" class="live"></div>
+    <div class="spacer"></div>
+    <span id="clock" class="clock"></span>
+    <button class="tbtn" id="btn-guide" title="語音動態教學">🔊 語音教學</button>
+    <button class="tbtn" id="btn-user">👤 <span class="uname"></span> ▾</button>
+  </header>
+  <div class="body">
+    <nav id="nav" class="nav">
+      <button data-v="dash" data-f="*"><i>🏠</i>總覽</button>
+      <button data-v="link" data-f="LINE"><i>🔗</i>LINE 連線</button>
+      <button data-v="groups" data-f="LINE"><i>👥</i>群組</button>
+      <button data-v="publish" data-f="PUSH"><i>📣</i>發布訊息</button>
+      <button data-v="bot" data-f="BOT"><i>🤖</i>AI 小幫手</button>
+      <button data-v="kb" data-f="KB"><i>📚</i>知識庫</button>
+      <button data-v="sandbox" data-f="SANDBOX"><i>🧪</i>虛擬測試</button>
+      <button data-v="settings" data-f="*"><i>⚙</i>系統設定</button>
+    </nav>
+    <main id="views" class="views">
+      <section id="v-dash" class="view"></section>
+      <section id="v-link" class="view"></section>
+      <section id="v-groups" class="view"></section>
+      <section id="v-publish" class="view"></section>
+      <section id="v-bot" class="view"></section>
+      <section id="v-kb" class="view"></section>
+      <section id="v-sandbox" class="view"></section>
+      <section id="v-settings" class="view"></section>
+    </main>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/flex.js"></script>
+<script src="js/dash.js"></script>
+<script src="js/link.js"></script>
+<script src="js/groups.js"></script>
+<script src="js/publish.js"></script>
+<script src="js/botview.js"></script>
+<script src="js/kb.js"></script>
+<script src="js/sandbox.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/tutorial.js"></script>
+<script>BF.boot();</script>
+</body>
+</html>
