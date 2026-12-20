@@ -29,10 +29,10 @@ echo "== PyInstaller"
 $PY -m PyInstaller main.py --noconfirm --clean --onedir --windowed --name "$APPID" \
   --icon build-mac/icon.icns --distpath dist-mac --workpath build/pyi-mac \
   --osx-bundle-identifier "$BUNDLE_ID" \
-  --add-data web:web \
+  --add-data web:web --add-data assets:assets \
   --exclude-module tkinter --exclude-module test --exclude-module PIL \
   --hidden-import pymysql --hidden-import qrcode --hidden-import qrcode.image.svg --hidden-import certifi \
-  --collect-all webview
+  --collect-all webview --collect-all anthropic
 
 APP=dist-mac/$APPID.app
 [ -d "$APP" ] || { echo "找不到 $APP"; ls dist-mac; exit 1; }
